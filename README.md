@@ -143,3 +143,7 @@ Built and maintained by **David Mani Ibrahim**.
 
 ---
 
+## screenshot
+
+<img width="1867" height="870" alt="image" src="https://github.com/user-attachments/assets/6605757f-10f6-4a65-9b68-e161562d6e05" />
+
