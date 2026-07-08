@@ -139,11 +139,7 @@ Built and maintained by **David Mani Ibrahim**.
 - Phone — +234 803 0488 805
 - Location — Adamawa State, Nigeria
 - GitHub — [@DavidManiIbrahim](https://github.com/DavidManiIbrahim)
-- LinkedIn — [linkedin.com](https://www.linkedin.com)
+- LinkedIn — [linkedin.com](https://www.linkedin.com/davidmaniibrahim)
 
 ---
 
-## Acknowledgements
-
-- Icons by [Lucide](https://lucide.dev).
-- Background pattern & project screenshots in `public/`.
