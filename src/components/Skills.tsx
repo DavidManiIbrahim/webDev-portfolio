@@ -1,120 +1,85 @@
-import React, { useEffect, useState, useRef } from 'react';
+import { useRef } from 'react';
+import { Check } from 'lucide-react';
+import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { skills, strengths, tools } from '../data';
 
 const Skills = () => {
-  const [isVisible, setIsVisible] = useState(false);
-  const sectionRef = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLElement>(null);
 
-  const skills = [
-    { name: 'React / Next.js', level: 75, color: 'from-blue-500 to-cyan-500' },
-    { name: 'JavaScript / TypeScript', level: 50, color: 'from-pink-600 to-pink-400' },
-    { name: 'Vue', level: 45, color: 'from-yellow-500 to-orange-500' },
-    { name: 'React Native', level: 55, color: 'from-cyan-500 to-cyan-500' },
-    { name: 'Bootstrap / Tailwind CSS', level: 72, color: 'from-green-500 to-teal-500' },
-    { name: 'HTML5 / CSS3', level: 100, color: 'from-orange-500 to-red-500' },
-    { name: 'Node.js / Express', level: 50, color: 'from-gray-600 to-gray-400' },
-    { name: 'Vibe Coding', level: 82, color: 'from-indigo-500 to-indigo-500' },
-    { name: 'Git / GitHub', level: 88, color: 'from-yellow-600 to-yellow-400' },
-    { name: 'MongoDB', level: 60, color: 'from-purple-500 to-purple-500' },
-  ];
-
-  const tools = [
-    'Convex', 'Postman', 'Vercel','0Auth','NextAuth',
-    'VS Code', 'Figma', 'Canva', 'Firebase', 'Supabase',
-    'Expo','Render','PostgreSQL','MySQL'
-  ];
-
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-        }
-      },
-      { threshold: 0.3 }
-    );
-
-    if (sectionRef.current) {
-      observer.observe(sectionRef.current);
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) {
+        gsap.set('.skill-fill', { scaleX: 1 });
+        return;
+      }
+      gsap.utils.toArray<HTMLElement>('.skill-row').forEach((row) => {
+        gsap.fromTo(
+          row.querySelector('.skill-fill'),
+          { scaleX: 0 },
+          { scaleX: 1, duration: 1.3, ease: 'expo.out', scrollTrigger: { trigger: row, start: 'top 90%' } }
+        );
+      });
+      gsap.from('.tool-pill', {
+        y: 20,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.04,
+        ease: 'back.out(2)',
+        scrollTrigger: { trigger: '.tool-cloud', start: 'top 85%' },
+      });
+    },
+    { scope: root }
+  );
 
   return (
-    <section id="skills" className="py-20 bg-gray-900" ref={sectionRef}>
-      <div className="container mx-auto px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
-              Skills & Technologies
+    <section ref={root} id="skills" className="bg-panel py-28 md:py-40">
+      <div className="container-x">
+        <div className="mb-20 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow mb-6">Skills &amp; technologies</p>
+            <h2 className="heading text-5xl md:text-7xl">
+              My <span className="gradient-text">toolkit</span>
             </h2>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              A comprehensive toolkit for building modern web applications
-            </p>
           </div>
+          <p className="max-w-sm text-lg text-haze">A comprehensive toolkit for building modern web and mobile applications.</p>
+        </div>
 
-          <div className="grid lg:grid-cols-2 gap-12">
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-8">Technical Skills</h3>
-              <div className="space-y-6">
-                {skills.map((skill, index) => (
-                  <div key={index} className="relative">
-                    <div className="flex justify-between items-center mb-2">
-                      <span className="text-white font-medium">{skill.name}</span>
-                      <span className="text-gray-400 text-sm">{skill.level}%</span>
-                    </div>
-                    <div className="w-full bg-gray-700 rounded-full h-3 overflow-hidden">
-                      <div
-                        className={`h-full bg-gradient-to-r ${skill.color} rounded-full transition-all duration-1000 ease-out transform origin-left`}
-                        style={{
-                          width: isVisible ? `${skill.level}%` : '0%',
-                          transitionDelay: `${index * 100}ms`
-                        }}
-                      ></div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-white mb-8">Tools & Platforms</h3>
-              <div className="grid grid-cols-2 gap-4">
-                {tools.map((tool, index) => (
-                  <div
-                    key={index}
-                    className="bg-gray-700/50 p-4 rounded-lg text-center text-gray-300 hover:bg-gray-700 hover:text-white transition-all duration-300 transform hover:scale-105 cursor-default"
-                    style={{
-                      animationDelay: `${index * 50}ms`
-                    }}
-                  >
-                    <span className="font-medium">{tool}</span>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-12">
-                <h4 className="text-xl font-bold text-white mb-6">What I Bring</h4>
-                <div className="space-y-4">
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-purple-500 rounded-full mt-2"></div>
-                    <p className="text-gray-300">Problem-solving mindset with attention to detail</p>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-cyan-500 rounded-full mt-2"></div>
-                    <p className="text-gray-300">Collaborative approach and strong communication</p>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-pink-500 rounded-full mt-2"></div>
-                    <p className="text-gray-300">Continuous learning and adaptation to new technologies</p>
-                  </div>
-                  <div className="flex items-start space-x-3">
-                    <div className="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
-                    <p className="text-gray-300">User-centered design thinking and accessibility focus</p>
-                  </div>
+        <div className="grid gap-20 lg:grid-cols-2">
+          <ul className="divide-y divide-line border-y border-line">
+            {skills.map((s) => (
+              <li key={s.name} className="skill-row group py-5">
+                <div className="mb-3 flex items-baseline justify-between">
+                  <span className="font-display text-lg font-bold transition group-hover:translate-x-2">{s.name}</span>
+                  <span className="font-display text-sm tabular-nums text-haze">{s.level}%</span>
                 </div>
-              </div>
+                <div className="h-1 overflow-hidden rounded-full bg-line">
+                  <div className="skill-fill h-full origin-left rounded-full bg-gradient-to-r from-violet to-aqua" style={{ width: `${s.level}%` }} />
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div>
+            <h3 className="heading mb-8 text-2xl">Tools &amp; platforms</h3>
+            <div className="tool-cloud flex flex-wrap gap-3">
+              {tools.map((t) => (
+                <span key={t} className="tool-pill cursor-default rounded-full border border-line px-5 py-2.5 text-haze transition hover:border-violet hover:bg-violet/10 hover:text-white">
+                  {t}
+                </span>
+              ))}
             </div>
+
+            <h3 className="heading mb-6 mt-16 text-2xl">What I bring</h3>
+            <ul className="space-y-4">
+              {strengths.map((s) => (
+                <li key={s} className="flex items-start gap-3 text-haze">
+                  <span className="mt-0.5 rounded-full bg-violet/15 p-1 text-violet">
+                    <Check size={14} />
+                  </span>
+                  {s}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

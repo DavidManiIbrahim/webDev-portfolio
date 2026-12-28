@@ -1,256 +1,149 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useMutation } from 'convex/react';
 import { api } from '../../convex/_generated/api';
-import { Mail, Phone, MapPin, Github, Linkedin, Twitter, Send } from 'lucide-react';
+import { ArrowUpRight, Mail, MapPin, Phone, Send } from 'lucide-react';
+import { gsap, SplitText, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { profile, socials } from '../data';
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+  const root = useRef<HTMLElement>(null);
+  const [formData, setFormData] = useState({ name: '', email: '', subject: '', message: '' });
   const [isLoading, setIsLoading] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
-  const [statusMessage, setStatusMessage] = useState('');
 
   const sendMessage = useMutation(api.messages.sendMessage);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setFormData({ ...formData, [e.target.name]: e.target.value });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setSubmitStatus('idle');
-
     try {
-      await sendMessage({
-        name: formData.name,
-        email: formData.email,
-        subject: formData.subject,
-        message: formData.message
-      });
-      
+      await sendMessage(formData);
       setSubmitStatus('success');
-      setStatusMessage('Message sent successfully! I\'ll get back to you soon.');
       setFormData({ name: '', email: '', subject: '', message: '' });
-      
-      // Clear success message after 5 seconds
       setTimeout(() => setSubmitStatus('idle'), 5000);
     } catch (error) {
       setSubmitStatus('error');
-      setStatusMessage('Failed to send message. Please try again.');
       console.error('Error sending message:', error);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const contactInfo = [
-    {
-      icon: <Mail className="w-6 h-6" />,
-      title: 'Email',
-      value: 'ibrahimmanidavid@email.com',
-      link: 'mailto:ibrahimmanidavid@email.com'
+  useGSAP(
+    (_ctx, contextSafe) => {
+      let live = true;
+      if (prefersReducedMotion()) return;
+      document.fonts.ready.then(contextSafe!(() => {
+        if (!live) return;
+        const split = SplitText.create('.contact-title', { type: 'lines', mask: 'lines' });
+        gsap.from(split.lines, {
+          yPercent: 110,
+          duration: 1.1,
+          stagger: 0.1,
+          ease: 'expo.out',
+          scrollTrigger: { trigger: '.contact-title', start: 'top 80%' },
+        });
+      }));
+      return () => {
+        live = false;
+      };
     },
-    {
-      icon: <Phone className="w-6 h-6" />,
-      title: 'Phone',
-      value: '+234 803 0488 805',
-      link: 'tel:+234 803 0488 805'
-    },
-    {
-      icon: <MapPin className="w-6 h-6" />,
-      title: 'Location',
-      value: 'Adamawa State Nigeria, NG',
-      link: '#'
-    }
-  ];
+    { scope: root }
+  );
 
-  const socialLinks = [
-    {
-      icon: <Github className="w-6 h-6" />,
-      name: 'GitHub',
-      url: 'https://github.com/DavidManiIbrahim',
-      color: 'hover:text-gray-400'
-    },
-    {
-      icon: <Linkedin className="w-6 h-6" />,
-      name: 'LinkedIn',
-      url: '#',
-      color: 'hover:text-blue-400'
-    },
-    {
-      icon: <Twitter className="w-6 h-6" />,
-      // icon: <X className="w-6 h-6" />,
-      name: 'X',
-      url: 'https://x.com/Mhanee001',
-      color: 'hover:text-cyan-400'
-    }
+  const info = [
+    { icon: Mail, label: 'Email', value: profile.email, href: `mailto:${profile.email}` },
+    { icon: Phone, label: 'Phone', value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, '')}` },
+    { icon: MapPin, label: 'Location', value: profile.location },
   ];
 
   return (
-    <section id="contact" className="py-20 bg-gray-900">
-      <div className="container mx-auto px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
-              Get In Touch
-            </h2>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              Ready to start your next project? Let's discuss how we can work together to bring your ideas to life.
+    <section ref={root} id="contact" className="relative overflow-hidden bg-panel py-28 md:py-40">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 bottom-0 h-[30rem] w-[30rem] rounded-full bg-violet/20 blur-[140px]" />
+      <div className="container-x relative">
+        <p className="eyebrow mb-8">Get in touch</p>
+        <h2 className="contact-title heading max-w-5xl text-5xl md:text-8xl">
+          Ready to start your next project? <span className="gradient-text">Let's talk.</span>
+        </h2>
+
+        <div className="mt-20 grid gap-16 lg:grid-cols-[1fr_1.2fr]">
+          <div>
+            <p className="max-w-md text-lg leading-relaxed text-haze">
+              I'm always open to discussing new opportunities, interesting projects and potential collaborations. Whether you're a startup building your first
+              product or an established company enhancing your digital presence, I'd love to hear from you.
             </p>
-          </div>
 
-          <div className="grid lg:grid-cols-2 gap-12">
-            {/* Contact Information */}
-            <div className="space-y-8">
-              <div>
-                <h3 className="text-2xl font-bold text-white mb-6">Let's Connect</h3>
-                <p className="text-gray-300 mb-8 leading-relaxed">
-                  I'm always open to discussing new opportunities, interesting projects, and potential collaborations. 
-                  Whether you're a startup looking to build your first product or an established company seeking to 
-                  enhance your digital presence, I'd love to hear from you.
-                </p>
-              </div>
-
-              <div className="space-y-6">
-                {contactInfo.map((info, index) => (
-                  <div key={index} className="flex items-center space-x-4 p-4 bg-gray-800/50 rounded-lg hover:bg-gray-800/70 transition-all duration-300">
-                    <div className="text-purple-400">
-                      {info.icon}
-                    </div>
-                    <div>
-                      <h4 className="text-white font-semibold">{info.title}</h4>
-                      <a 
-                        href={info.link}
-                        className="text-gray-300 hover:text-purple-400 transition-colors duration-200"
-                      >
-                        {info.value}
+            <ul className="mt-10 divide-y divide-line border-y border-line">
+              {info.map(({ icon: Icon, label, value, href }) => {
+                const body = (
+                  <>
+                    <Icon size={20} className="text-violet" />
+                    <span className="w-20 text-sm text-haze">{label}</span>
+                    <span className="flex-1 font-medium">{value}</span>
+                    {href && <ArrowUpRight size={18} className="text-haze transition group-hover:rotate-45 group-hover:text-white" />}
+                  </>
+                );
+                return (
+                  <li key={label}>
+                    {href ? (
+                      <a href={href} className="group flex items-center gap-4 py-5">
+                        {body}
                       </a>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                    ) : (
+                      <div className="flex items-center gap-4 py-5">{body}</div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
 
-              <div>
-                <h4 className="text-white font-semibold mb-4">Follow Me</h4>
-                <div className="flex space-x-4">
-                  {socialLinks.map((social, index) => (
-                    <a
-                      key={index}
-                      href={social.url}
-                      className={`p-3 bg-gray-800 text-gray-300 rounded-full transition-all duration-300 transform hover:scale-110 ${social.color}`}
-                      title={social.name}
-                    >
-                      {social.icon}
-                    </a>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            {/* Contact Form */}
-            <div className="bg-gray-800/50 p-8 rounded-2xl">
-              <h3 className="text-2xl font-bold text-white mb-6">Send Message</h3>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="name" className="block text-sm font-medium text-gray-300 mb-2">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      id="name"
-                      name="name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 outline-none"
-                      placeholder="Enter your name"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-300 mb-2">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      id="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      required
-                      className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 outline-none"
-                      placeholder="Enter your email"
-                    />
-                  </div>
-                </div>
-                
-                <div>
-                  <label htmlFor="subject" className="block text-sm font-medium text-gray-300 mb-2">
-                    Subject
-                  </label>
-                  <input
-                    type="text"
-                    id="subject"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 outline-none"
-                    placeholder="Project Discussion"
-                  />
-                </div>
-                
-                <div>
-                  <label htmlFor="message" className="block text-sm font-medium text-gray-300 mb-2">
-                    Message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    rows={5}
-                    className="w-full px-4 py-3 bg-gray-700 text-white rounded-lg border border-gray-600 focus:border-purple-500 focus:ring-2 focus:ring-purple-500/20 transition-all duration-200 outline-none resize-none"
-                    placeholder="Tell me about your project..."
-                  />
-                </div>
-                
-                <button
-                  type="submit"
-                  disabled={isLoading}
-                  className={`w-full px-8 py-4 ${
-                    isLoading 
-                      ? 'bg-gray-600 cursor-not-allowed' 
-                      : 'bg-gradient-to-r from-purple-600 to-cyan-600 hover:from-purple-700 hover:to-cyan-700'
-                  } text-white font-semibold rounded-lg transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2`}
-                >
-                  <Send size={20} />
-                  <span>{isLoading ? 'Sending...' : 'Send Message'}</span>
-                </button>
-
-                {submitStatus === 'success' && (
-                  <div className="p-4 bg-green-900/50 border border-green-500 rounded-lg">
-                    <p className="text-green-400">{statusMessage}</p>
-                  </div>
-                )}
-
-                {submitStatus === 'error' && (
-                  <div className="p-4 bg-red-900/50 border border-red-500 rounded-lg">
-                    <p className="text-red-400">{statusMessage}</p>
-                  </div>
-                )}
-              </form>
+            <div className="mt-10 flex flex-wrap gap-3">
+              {socials.map((s) => (
+                <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="btn-ghost !py-2 text-sm">
+                  {s.name} <ArrowUpRight size={14} />
+                </a>
+              ))}
             </div>
           </div>
+
+          <form onSubmit={handleSubmit} className="space-y-5 rounded-3xl border border-line bg-ink p-6 md:p-10">
+            <div className="grid gap-5 md:grid-cols-2">
+              <label className="block">
+                <span className="mb-2 block text-sm text-haze">Your name</span>
+                <input name="name" value={formData.name} onChange={handleChange} required className="field" placeholder="Enter your name" />
+              </label>
+              <label className="block">
+                <span className="mb-2 block text-sm text-haze">Email address</span>
+                <input type="email" name="email" value={formData.email} onChange={handleChange} required className="field" placeholder="you@company.com" />
+              </label>
+            </div>
+            <label className="block">
+              <span className="mb-2 block text-sm text-haze">Subject</span>
+              <input name="subject" value={formData.subject} onChange={handleChange} required className="field" placeholder="Project discussion" />
+            </label>
+            <label className="block">
+              <span className="mb-2 block text-sm text-haze">Message</span>
+              <textarea name="message" value={formData.message} onChange={handleChange} required rows={5} className="field resize-none" placeholder="Tell me about your project..." />
+            </label>
+
+            <button type="submit" disabled={isLoading} className="btn-primary w-full !py-4 disabled:cursor-not-allowed disabled:opacity-60">
+              <Send size={18} />
+              {isLoading ? 'Sending...' : 'Send message'}
+            </button>
+
+            <div aria-live="polite">
+              {submitStatus === 'success' && (
+                <p className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-4 text-emerald-300">Message sent successfully! I'll get back to you soon.</p>
+              )}
+              {submitStatus === 'error' && (
+                <p className="rounded-xl border border-red-500/40 bg-red-500/10 p-4 text-red-300">Failed to send message. Please try again.</p>
+              )}
+            </div>
+          </form>
         </div>
       </div>
     </section>

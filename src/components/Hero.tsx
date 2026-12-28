@@ -1,93 +1,106 @@
-import React, { useEffect, useState } from 'react';
-import { ChevronDown, Github, Linkedin, Mail } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDownRight, Github, Mail } from 'lucide-react';
+import { gsap, SplitText, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { profile, socials } from '../data';
 
-const Hero = () => {
-  const [text, setText] = useState('');
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [loopNum, setLoopNum] = useState(0);
-  const [typingSpeed, setTypingSpeed] = useState(150);
-
-  const titles = ['Web Developer', 'Mobile Developer', 'Tech Enthusiast'];
+const Hero = ({ ready }: { ready: boolean }) => {
+  const root = useRef<HTMLElement>(null);
+  const [role, setRole] = useState(0);
 
   useEffect(() => {
-    const handleTyping = () => {
-      const current = loopNum % titles.length;
-      const fullText = titles[current];
+    const t = setInterval(() => setRole((r) => (r + 1) % profile.roles.length), 2600);
+    return () => clearInterval(t);
+  }, []);
 
-      setText(isDeleting ? fullText.substring(0, text.length - 1) : fullText.substring(0, text.length + 1));
-
-      setTypingSpeed(isDeleting ? 30 : 150);
-
-      if (!isDeleting && text === fullText) {
-        setTimeout(() => setIsDeleting(true), 500);
-      } else if (isDeleting && text === '') {
-        setIsDeleting(false);
-        setLoopNum(loopNum + 1);
+  useGSAP(
+    (_ctx, contextSafe) => {
+      let live = true;
+      if (!ready) return;
+      if (prefersReducedMotion()) {
+        gsap.set('.hero-fade, .hero-name', { autoAlpha: 1 });
+        return;
       }
-    };
+      document.fonts.ready.then(contextSafe!(() => {
+        if (!live) return;
+        // Split the plain line into letters; the gradient line is split into words that each carry the
+        // gradient, because background-clip text does not reach letters inside their own boxes.
+        const first = SplitText.create('.hero-line-1', { type: 'words,chars', mask: 'chars' });
+        const second = SplitText.create('.hero-line-2', { type: 'words', mask: 'words', wordsClass: 'gradient-text' });
+        gsap.set('.hero-name', { autoAlpha: 1 });
+        gsap
+          .timeline({ defaults: { ease: 'expo.out' } })
+          .from(first.chars, { yPercent: 120, duration: 1.2, stagger: 0.025 })
+          .from(second.words, { yPercent: 120, duration: 1.2 }, 0.25)
+          .fromTo('.hero-fade', { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 1, stagger: 0.1 }, '-=0.8')
+          .from('.hero-photo', { clipPath: 'inset(100% 0 0 0)', scale: 1.15, duration: 1.4 }, '-=1.1');
+      }));
 
-    const timer = setTimeout(handleTyping, typingSpeed);
-    return () => clearTimeout(timer);
-  }, [text, isDeleting, loopNum, typingSpeed, titles]);
-
-  const scrollToAbout = () => {
-    document.querySelector('#about')?.scrollIntoView({ behavior: 'smooth' });
-  };
+      gsap.to('.hero-name', {
+        yPercent: -25,
+        ease: 'none',
+        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+      });
+      return () => {
+        live = false;
+      };
+    },
+    { scope: root, dependencies: [ready] }
+  );
 
   return (
-    <section id="home" className="min-h-screen bg-[url(/bgbg.png)] flex items-center justify-center relative bg-gradient-to-br from-gray-900 via-purple-900 to-gray-900">
-      <div className="absolute inset-0 bg-black opacity-50"></div>
-      <div className="absolute inset-0">
-        <div className="absolute top-1/4 left-1/4 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse"></div>
-        <div className="absolute top-1/3 right-1/4 w-72 h-72 bg-cyan-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse animation-delay-2000"></div>
-        <div className="absolute bottom-1/4 left-1/3 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-pulse animation-delay-4000"></div>
-      </div>
-      
-      <div className="container mx-auto px-6 text-center relative z-10">
-        <div className="max-w-4xl mx-auto">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 bg-gradient-to-r from-white via-purple-200 to-cyan-200 bg-clip-text text-transparent">
-            DAVID MANI IBRAHIM
-          </h1>
-          <h2 className="text-2xl md:text-4xl font-light mb-8 text-gray-300">
-            I'm a <span className="text-purple-400 font-semibold">{text}</span>
-            <span className="animate-pulse">|</span>
-          </h2>
-          <p className="text-lg md:text-xl text-gray-400 mb-12 max-w-2xl mx-auto leading-relaxed">
-            Crafting beautiful, responsive, and user-friendly web experiences with modern technologies and creative problem-solving.
-          </p>
-          
-          <div className="flex justify-center space-x-6 mb-12">
-            <a href="https://www.github.com/davidmaniibrahim" target='_blank'rel="noopener noreferrer" className="p-3 bg-gray-800 hover:bg-purple-600 rounded-full transition-all duration-300 transform hover:scale-110">
-              <Github size={24} className="text-white" />
-            </a>
-            <a href="https://www.linkedin.com" target='_blank'rel="noopener noreferrer" className="p-3 bg-gray-800 hover:bg-blue-600 rounded-full transition-all duration-300 transform hover:scale-110">
-              <Linkedin size={24} className="text-white" />
-            </a>
-            <a href="mailto:ibrahimmanidavid@gmail.com" target='_blank'rel="noopener noreferrer" className="p-3 bg-gray-800 hover:bg-green-600 rounded-full transition-all duration-300 transform hover:scale-110">
-              <Mail size={24} className="text-white" />
-            </a>
+    <section ref={root} id="home" className="relative flex min-h-[100svh] flex-col justify-end overflow-hidden pb-10 pt-32">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[36rem] w-[36rem] rounded-full bg-violet/25 blur-[140px]" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-40 h-[30rem] w-[30rem] rounded-full bg-aqua/15 blur-[140px]" />
+
+      <div className="container-x relative">
+        <div className="mb-10 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
+          <div className="hero-fade invisible max-w-xl">
+            <p className="eyebrow mb-6">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              Available for projects
+            </p>
+            <p className="text-2xl font-light text-white md:text-3xl">
+              I'm a{' '}
+              <span key={role} className="inline-block animate-[fadeIn_.6s_ease_both] font-display font-bold gradient-text">
+                {profile.roles[role]}
+              </span>
+            </p>
+            <p className="mt-4 text-lg leading-relaxed text-haze">{profile.intro}</p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <button 
-              onClick={scrollToAbout}
-              className="px-8 py-4 bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold rounded-full hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-xl"
-            >
-              View My Work
-            </button>
-            {/* <button className="px-8 py-4 border-2 border-white text-white font-semibold rounded-full hover:bg-white hover:text-gray-900 transition-all duration-300 transform hover:scale-105" >
-             <a href="/resume.pdf" download>
-              Download CV
-             </a>
-            </button> */}
+          <div className="hero-photo h-40 w-32 shrink-0 overflow-hidden rounded-2xl md:h-56 md:w-44">
+            <img src={profile.photo} alt={profile.name} className="h-full w-full object-cover grayscale transition duration-700 hover:grayscale-0" />
           </div>
         </div>
-      </div>
 
-      <div className="absolute bottom-8 left-1/2 transform -translate-x-1/2 animate-bounce">
-        <button onClick={scrollToAbout} className="text-white opacity-70 hover:opacity-100 transition-opacity duration-300">
-          <ChevronDown size={32} />
-        </button>
+        <h1 className="hero-name heading invisible text-[13vw] uppercase md:text-[11.5vw]">
+          <span className="hero-line-1 block">David Mani</span>
+          <span className="hero-line-2 block">
+            <span className="gradient-text">Ibrahim</span>
+          </span>
+        </h1>
+
+        <div className="hero-fade invisible mt-10 flex flex-wrap items-center justify-between gap-6 border-t border-line pt-6">
+          <div className="flex flex-wrap gap-3">
+            <a href="#projects" className="btn-primary">
+              View my work <ArrowDownRight size={18} />
+            </a>
+            <a href={`mailto:${profile.email}`} className="btn-ghost">
+              <Mail size={18} /> Email me
+            </a>
+          </div>
+          <div className="flex items-center gap-5 text-sm text-haze">
+            {socials.map((s) => (
+              <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 transition hover:text-white">
+                {s.name === 'GitHub' && <Github size={16} />}
+                {s.name}
+              </a>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );

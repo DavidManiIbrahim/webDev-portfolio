@@ -1,3 +1,35 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; background: #0b090d; }
+  body { @apply bg-ink text-white font-sans antialiased; }
+  ::selection { background: #a855f7; color: #0b090d; }
+  :focus-visible { outline: 2px solid #22d3ee; outline-offset: 3px; }
+}
+
+@layer components {
+  .container-x { @apply mx-auto w-full max-w-7xl px-6 md:px-10; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-haze; }
+  .eyebrow::before { content: ''; @apply h-px w-8 bg-gradient-to-r from-violet to-aqua; }
+  .heading { @apply font-display font-extrabold leading-[0.95] tracking-tight; }
+  .gradient-text { @apply bg-gradient-to-r from-violet via-fuchsia-400 to-aqua bg-clip-text text-transparent; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-medium transition-all duration-300; }
+  .btn-primary { @apply btn bg-white text-ink hover:bg-violet hover:text-white; }
+  .btn-ghost { @apply btn border border-line text-white hover:border-white; }
+  .field { @apply w-full rounded-xl border border-line bg-panel px-4 py-3 text-white placeholder:text-haze/60 outline-none transition focus:border-violet focus:ring-2 focus:ring-violet/20; }
+}
+
+/* grain overlay */
+.grain::after {
+  content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 60; opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-marquee { animation: none; }
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }

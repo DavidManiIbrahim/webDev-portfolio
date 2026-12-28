@@ -1,309 +1,148 @@
-import React, { useState } from 'react';
-import { ExternalLink, Github, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useRef } from 'react';
+import { ArrowUpRight, Github, Smartphone } from 'lucide-react';
+import { gsap, useGSAP, prefersReducedMotion } from '../lib/gsap';
+import { projects } from '../data';
+
+const stores = (p: (typeof projects)[number]) =>
+  [
+    { name: 'App Store', url: p.appStoreUrl },
+    { name: 'Google Play', url: p.playStoreUrl },
+  ].filter((s) => s.url);
+
+const featured = projects.filter((p) => p.featured);
+const others = projects.filter((p) => !p.featured);
 
 const Projects = () => {
-  const [currentProject, setCurrentProject] = useState(0);
+  const root = useRef<HTMLElement>(null);
 
-  const projects = [
-    {
-      title: 'Audiophile E-Commerce Platform',
-      description: 'A full-stack e-commerce solution built with React, Convex, and Paystack. Features include user authentication, payment processing etc.',
-      image: '/image.png',
-      tech: ['React', 'Typescript', 'TailwindCSS', 'Shadcn', 'Convex',],
-      liveUrl: 'https://hng13-stage3-audiophile-store.vercel.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/hng13-stage3-audiophile-store',
-      featured: true
+  useGSAP(
+    () => {
+      if (prefersReducedMotion()) return;
+      gsap.utils.toArray<HTMLElement>('.feat').forEach((card) => {
+        const img = card.querySelector('.feat-img');
+        gsap.fromTo(
+          card.querySelector('.feat-media'),
+          { clipPath: 'inset(18% 10% 18% 10% round 28px)' },
+          { clipPath: 'inset(0% 0% 0% 0% round 28px)', ease: 'none', scrollTrigger: { trigger: card, start: 'top 90%', end: 'top 30%', scrub: true } }
+        );
+        gsap.fromTo(img, { yPercent: -8, scale: 1.15 }, { yPercent: 8, scale: 1.05, ease: 'none', scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true } });
+        gsap.from(card.querySelectorAll('.feat-copy > *'), {
+          y: 40,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.08,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: card, start: 'top 60%' },
+        });
+      });
+      gsap.utils.toArray<HTMLElement>('.other-card').forEach((c, i) => {
+        gsap.from(c, { y: 60, opacity: 0, duration: 0.8, delay: (i % 3) * 0.08, ease: 'power3.out', scrollTrigger: { trigger: c, start: 'top 92%' } });
+      });
     },
-    {
-      title: 'FarmMarket',
-      description: 'A collaborative project management tool with real-time updates, drag-and-drop functionality, and team collaboration features. Built with React and Firebase.',
-      image: '/FM.png',
-      tech: ['React', 'MongoDB', 'stripe', 'TailwindCSS', 'Material-UI'],
-      liveUrl: 'https://rural-grow-connect.vercel.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/farmMarket',
-      featured: true
-    },
-    {
-      title: 'Abelov Customer Relationship Management System',
-      description: 'A customer relationship management system for a hardware maintainance company with a responsive design.',
-      image: '/acrms.png',
-      tech: ['React', 'Typescript', 'Supabase', 'Tailwind CSS'],
-      liveUrl: 'https://acrms.vercel.app',
-      githubUrl: 'https://github.com/DavidManiIbrahim/acrms',
-      featured: false
-    },
-    {
-      title: 'Abelov Technical Records',
-      description: 'A comprehensive record management system for recording and tracking customers job request.',
-      image: '/arms.png',
-      tech: ['React', 'TypeScript', 'TailwindCSS', 'Node', 'Express', 'MongoDB'],
-      liveUrl: 'https://abelov-technical-records-main.onrender.com/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/Abelov-Technical-Records-main',
-      featured: true
-    },
-    {
-      title: 'FoodSpot',
-      description: 'A restorant tracker that will help you fing the  nearest restaurant close to your location.',
-      image: '/food.png',
-      tech: ['Next.js', 'TypeScript', 'TailwindCSS', 'Node', 'Express', 'MongoDB'],
-      liveUrl: 'https://foodspot.onrender.com/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/foodspot',
-      featured: false
-    },
-    {
-      title: 'Gabyto Inventory Management System',
-      description: 'An inventory management system for Gabyto pharmacy to help them log their drugs and manage inventory.',
-      image: '/GIMS.png',
-      tech: ['React', 'Material UI', 'Supabase', 'TailwindCSS'],
-      liveUrl: 'https://gabyto-inventory-management-system.vercel.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/Gabyto-inventory-management-system',
-      featured: true
-    },
-    {
-      title: 'Suggestion Box',
-      description: 'A modern feedback and suggestion platform with real time updates, admin moderation, and secure authentication built using React, TypeScript, and Supabase.',
-      image: '/box.jpg',
-      tech: ['React', 'Supabase', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'https://incomparable-cocada-b8264f.netlify.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/suggestion-box',
-      featured: false
-    },
-    {
-      title: 'Wosa',
-      description: 'An alumni social platform with real time updates, admin moderation, and secure authentication built using React, TypeScript, and Supabase.',
-      image: '/wosa.jpg',
-      tech: ['React', 'Supabase', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'wossa.vercecl.app',
-      githubUrl: 'https://github.com/DavidManiIbrahim/wossa',
-      featured: false
-    },
-    {
-      title: 'Doc-mgmt-system',
-      description: 'An A document management system with real time updates, admin moderation, and secure authentication built using React, TypeScript, and Supabase.',
-      image: '/doc.png',
-      tech: ['React', 'Supabase', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'https://doc-mgmt-sys.vercel.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/doc-mgmt-system',
-      featured: false
-    },
-    {
-      title: 'exams-mgmt-system',
-      description: 'An exam management system with real time updates, admin moderation, and secure authentication built using React, TypeScript, and Supabase.',
-      image: '/exams.png',
-      tech: ['React', 'Supabase', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'https://exam-ace-beta.vercel.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/exam-mgmt-sys',
-      featured: false
-    },
-    {
-      title: 'attendance-mgmt-system',
-      description: 'An exam management system with real time updates, admin moderation, and secure authentication built using React, TypeScript, and Supabase.',
-      image: '/attendance.png',
-      tech: ['React', 'Supabase', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'https://attendance-mgmt-sys.vercel.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/attendance-mgmt-sys',
-      featured: false
-    },
-    {
-      title: 'Abelov IT Academy',
-      description: 'An IT Academy management system with real time updates, admin moderation, and secure authentication built using React, TypeScript, and Convex.',
-      image: '/IT.png',
-      tech: ['React', 'Convex', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'https://abelov-it-academy.onrender.com/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/abelov-it-academy',
-      featured: false
-    },
-    {
-      title: 'Abelov sales management system',
-      description: 'An sales management system with real time updates, admin moderation, and secure authentication built using React, TypeScript.',
-      image: '/sales.png',
-      tech: ['React', 'MongoDB', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'https://abelov-sales-management-system.onrender.com/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/abelov-sales-management-system',
-      featured: false
-    },
-    {
-      title: 'Northling',
-      description: 'An language learning management system with real time updates, admin moderation, and secure authentication built using React, TypeScript.',
-      image: '/north.png',
-      tech: ['React', 'MongoDB', 'Typescript', 'TailwindCSS'],
-      liveUrl: 'https://northling.onrender.com/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/northling',
-      featured: false
-    },
-    {
-      title: 'Cyberdata Auromations Limited',
-      description: 'A community-driven platform for sharing and discovering recipes with features like ratings, comments, meal planning, and shopping lists.',
-      image: '/cyber.jpg',
-      tech: ['React', 'Supabase', 'TailwindCSS', 'TypeScript'],
-      liveUrl: 'https://cyberdata-automations-limited.vercel.app/',
-      githubUrl: 'https://github.com/DavidManiIbrahim/cyberdata-automations-limited',
-      featured: false
-    }
-  ];
-
-  const nextProject = () => {
-    setCurrentProject((prev) => (prev + 1) % featuredProjects.length);
-  };
-
-  const prevProject = () => {
-    setCurrentProject((prev) => (prev - 1 + featuredProjects.length) % featuredProjects.length);
-  };
-
-  const featuredProjects = projects.filter(project => project.featured);
-  const otherProjects = projects.filter(project => !project.featured);
+    { scope: root }
+  );
 
   return (
-    <section id="projects" className="py-20 bg-gray-800">
-      <div className="container mx-auto px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
-              Featured Projects
+    <section ref={root} id="projects" className="py-28 md:py-40">
+      <div className="container-x">
+        <div className="mb-20 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="eyebrow mb-6">{projects.length} projects</p>
+            <h2 className="heading text-5xl md:text-7xl">
+              Featured <span className="gradient-text">projects</span>
             </h2>
-            <p className="text-xl text-gray-300 max-w-3xl mx-auto">
-              A showcase of my recent work and technical capabilities
-            </p>
           </div>
+          <p className="max-w-sm text-lg text-haze">A showcase of my recent work and technical capabilities, from e-commerce to records management.</p>
+        </div>
 
-          {/* Featured Projects Carousel */}
-          <div className="relative mb-20">
-            <div className="overflow-hidden rounded-2xl bg-gray-700/30 backdrop-blur-sm">
-              <div className="relative h-96 md:h-[500px]">
-                <div
-                  className="flex transition-transform duration-500 ease-in-out h-full"
-                  style={{ transform: `translateX(-${currentProject * 100}%)` }}
-                >
-                  {featuredProjects.map((project, index) => (
-                    <div key={index} className="min-w-full h-full relative">
-                      <div className="absolute inset-0 bg-gradient-to-r from-gray-900 via-gray-900/80 to-transparent z-10"></div>
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover"
-                      />
-                      <div className="absolute inset-0 z-20 flex items-center">
-                        <div className="container mx-auto px-6">
-                          <div className="max-w-2xl">
-                            <h3 className="text-3xl md:text-4xl font-bold text-white mb-4">
-                              {project.title}
-                            </h3>
-                            <p className="text-gray-200 text-lg mb-6 leading-relaxed">
-                              {project.description}
-                            </p>
-                            <div className="flex flex-wrap gap-2 mb-6">
-                              {project.tech.map((tech, techIndex) => (
-                                <span
-                                  key={techIndex}
-                                  className="px-3 py-1 bg-purple-600/20 text-purple-300 rounded-full text-sm font-medium backdrop-blur-sm"
-                                >
-                                  {tech}
-                                </span>
-                              ))}
-                            </div>
-                            <div className="flex space-x-4">
-                              <a
-                                target='_blank'
-                                href={project.liveUrl}
-                                className="inline-flex items-center px-6 py-3 bg-gradient-to-r from-purple-600 to-cyan-600 text-white font-semibold rounded-lg hover:from-purple-700 hover:to-cyan-700 transition-all duration-300 transform hover:scale-105"
-                              >
-                                <ExternalLink size={20} className="mr-2" />
-                                Live Demo
-                              </a>
-                              <a
-                                target='_blank'
-                                href={project.githubUrl}
-                                className="inline-flex items-center px-6 py-3 border-2 border-white text-white font-semibold rounded-lg hover:bg-white hover:text-gray-900 transition-all duration-300"
-                              >
-                                <Github size={20} className="mr-2" />
-                                Source Code
-                              </a>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
+        <div className="space-y-28 md:space-y-40">
+          {featured.map((p, i) => (
+            <article key={p.title} className="feat grid items-center gap-10 lg:grid-cols-12">
+              <a
+                href={p.liveUrl || p.playStoreUrl || p.appStoreUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor
+                className={`feat-media group relative block aspect-[16/10] overflow-hidden rounded-[28px] bg-panel lg:col-span-7 ${i % 2 ? 'lg:order-2' : ''}`}
+              >
+                <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" className="feat-img h-full w-full object-cover" />
+                <span className="absolute right-5 top-5 flex h-14 w-14 scale-75 items-center justify-center rounded-full bg-white text-ink opacity-0 transition duration-500 group-hover:scale-100 group-hover:opacity-100">
+                  <ArrowUpRight />
+                </span>
+              </a>
+              <div className={`feat-copy lg:col-span-5 ${i % 2 ? 'lg:order-1' : ''}`}>
+                <span className="font-display text-sm text-haze">0{i + 1} / 0{featured.length}</span>
+                <h3 className="heading mt-4 text-3xl md:text-5xl">{p.title}</h3>
+                <p className="mt-5 text-lg leading-relaxed text-haze">{p.description}</p>
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {p.tech.map((t) => (
+                    <span key={t} className="rounded-full border border-line px-3 py-1 text-sm text-haze">
+                      {t}
+                    </span>
                   ))}
                 </div>
-
-                <button
-                  onClick={prevProject}
-                  className="absolute left-4 top-1/2 transform -translate-y-1/2 z-30 p-2 bg-black/30 hover:bg-black/50 text-white rounded-full transition-all duration-300"
-                >
-                  <ChevronLeft size={24} />
-                </button>
-                <button
-                  onClick={nextProject}
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 z-30 p-2 bg-black/30 hover:bg-black/50 text-white rounded-full transition-all duration-300"
-                >
-                  <ChevronRight size={24} />
-                </button>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  {p.liveUrl && (
+                    <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                      Live demo <ArrowUpRight size={18} />
+                    </a>
+                  )}
+                  {stores(p).map((s) => (
+                    <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="btn-primary">
+                      <Smartphone size={18} /> {s.name}
+                    </a>
+                  ))}
+                  {p.githubUrl && (
+                    <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                      <Github size={18} /> Source
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
+            </article>
+          ))}
+        </div>
 
-            <div className="flex justify-center mt-6 space-x-2">
-              {featuredProjects.map((_, index) => (
-                <button
-                  key={index}
-                  onClick={() => setCurrentProject(index)}
-                  className={`w-3 h-3 rounded-full transition-all duration-300 ${currentProject === index ? 'bg-purple-500' : 'bg-gray-600'
-                    }`}
-                />
-              ))}
-            </div>
-          </div>
-
-          {/* Other Projects Grid */}
-          <div>
-            <h3 className="text-2xl font-bold text-white mb-8 text-center">Other Projects</h3>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {otherProjects.map((project, index) => (
-                <div key={index} className="bg-gray-700/50 rounded-xl overflow-hidden hover:bg-gray-700/70 transition-all duration-300 transform hover:-translate-y-2 hover:shadow-xl group">
-                  <div className="relative overflow-hidden">
-                    <img
-                      src={project.image}
-                      alt={project.title}
-                      className="w-full h-48 object-cover group-hover:scale-110 transition-transform duration-300"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-gray-900/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                    <div className="absolute bottom-4 left-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      <div className="flex space-x-2">
-                        <a
-                          target='_blank'
-                          href={project.liveUrl}
-                          className="p-2 bg-purple-600 text-white rounded-full hover:bg-purple-700 transition-colors duration-200"
-                        >
-                          <ExternalLink size={16} />
-                        </a>
-                        <a
-                          target='_blank'
-                          href={project.githubUrl}
-                          className="p-2 bg-gray-800 text-white rounded-full hover:bg-gray-700 transition-colors duration-200"
-                        >
-                          <Github size={16} />
-                        </a>
-                      </div>
-                    </div>
+        <div className="mt-40">
+          <h3 className="heading mb-12 text-3xl md:text-5xl">
+            {others.length} more <span className="gradient-text">projects</span>
+          </h3>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {others.map((p) => (
+              <article key={p.title} className="other-card group flex flex-col overflow-hidden rounded-3xl border border-line bg-panel transition duration-500 hover:-translate-y-1 hover:border-violet/50">
+                <div className="aspect-[16/10] overflow-hidden">
+                  <img src={p.image} alt={`${p.title} screenshot`} loading="lazy" className="h-full w-full object-cover transition duration-700 group-hover:scale-105" />
+                </div>
+                <div className="flex flex-1 flex-col p-6">
+                  <h4 className="heading text-xl">{p.title}</h4>
+                  <p className="mt-3 flex-1 text-sm leading-relaxed text-haze">{p.description}</p>
+                  <div className="mt-5 flex flex-wrap gap-1.5">
+                    {p.tech.map((t) => (
+                      <span key={t} className="rounded-full bg-white/5 px-2.5 py-1 text-xs text-haze">
+                        {t}
+                      </span>
+                    ))}
                   </div>
-                  <div className="p-6">
-                    <h4 className="text-xl font-bold text-white mb-3">{project.title}</h4>
-                    <p className="text-gray-300 text-sm mb-4 leading-relaxed">
-                      {project.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {project.tech.map((tech, techIndex) => (
-                        <span
-                          key={techIndex}
-                          className="px-2 py-1 bg-gray-600 text-gray-300 rounded text-xs"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
+                  <div className="mt-6 flex gap-4 border-t border-line pt-5 text-sm">
+                    {p.liveUrl && (
+                      <a href={p.liveUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium transition hover:text-violet">
+                        Live demo <ArrowUpRight size={16} />
+                      </a>
+                    )}
+                    {stores(p).map((s) => (
+                      <a key={s.name} href={s.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-medium transition hover:text-violet">
+                        {s.name} <ArrowUpRight size={16} />
+                      </a>
+                    ))}
+                    {p.githubUrl && (
+                      <a href={p.githubUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-haze transition hover:text-white">
+                        <Github size={16} /> Source
+                      </a>
+                    )}
                   </div>
                 </div>
-              ))}
-            </div>
+              </article>
+            ))}
           </div>
         </div>
       </div>

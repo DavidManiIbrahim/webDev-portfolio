@@ -1,84 +1,65 @@
-import React, { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 
+const navItems = [
+  { href: '#about', label: 'About' },
+  { href: '#skills', label: 'Skills' },
+  { href: '#projects', label: 'Work' },
+  { href: '#contact', label: 'Contact' },
+];
+
 const Header = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 50);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const navItems = [
-    { href: '#home', label: 'Home' },
-    { href: '#about', label: 'About' },
-    { href: '#skills', label: 'Skills' },
-    { href: '#projects', label: 'Projects' },
-    { href: '#contact', label: 'Contact' },
-  ];
-
-  const scrollToSection = (href: string) => {
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-    setIsMenuOpen(false);
-  };
+  useEffect(() => {
+    document.body.style.overflow = open ? 'hidden' : '';
+  }, [open]);
 
   return (
-    <header className={`fixed top-0 w-full z-50 transition-all duration-300 ${
-      isScrolled ? 'bg-gray-900/95 backdrop-blur-sm shadow-lg' : 'bg-transparent'
-    }`}>
-      <nav className="container mx-auto px-6 py-4">
-        <div className="flex items-center justify-between">
-          <div className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
-            Portfolio
-          </div>
-          
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex space-x-8">
-            {navItems.map((item) => (
-              <button
-                key={item.href}
-                onClick={() => scrollToSection(item.href)}
-                className="text-gray-300 hover:text-white transition-colors duration-200 relative group"
-              >
-                {item.label}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-400 to-cyan-400 transition-all duration-300 group-hover:w-full"></span>
-              </button>
-            ))}
-          </div>
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? 'border-b border-line/60 bg-ink/75 py-3 backdrop-blur-xl' : 'py-6'}`}>
+      <nav className="container-x flex items-center justify-between">
+        <a href="#home" className="font-display text-xl font-extrabold tracking-tight">
+          Mani<span className="gradient-text">.</span>
+        </a>
 
-          {/* Mobile Menu Toggle */}
-          <button
-            className="md:hidden text-white "
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-          >
-            {isMenuOpen ? <X size={24} className=' absolute -me-8' /> : <Menu size={24} />}
-          </button>
+        <div className={`hidden items-center gap-1 rounded-full border border-line px-2 py-1.5 md:flex`}>
+          {navItems.map((item) => (
+            <a key={item.href} href={item.href} className="rounded-full px-4 py-1.5 text-sm text-haze transition hover:bg-white/10 hover:text-white">
+              {item.label}
+            </a>
+          ))}
         </div>
 
-        {/* Mobile Navigation */}
-        {isMenuOpen && (
-          <div className="md:hidden w-1/4 fixed top-0 -z-10 h-screen right-0 bg-transparent backdrop-blur-md border-b border-gray-700 animate-in fade-in slide-in-from-top-2 duration-300">
-            <div className="container mx-auto px-6 py-16 space-y-2">
-              {navItems.map((item) => (
-                <button
-                  key={item.href}
-                  onClick={() => scrollToSection(item.href)}
-                  className="block w-full text-left px-4 py-3 rounded-lg text-gray-300 hover:text-white hover:bg-gray-800/50 transition-all duration-200 font-medium"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-          </div>
-        )}
+        <a href="#contact" className="btn-primary hidden !px-5 !py-2 text-sm md:inline-flex">
+          Let's talk
+        </a>
+
+        <button className="relative z-50 md:hidden" onClick={() => setOpen(!open)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
+          {open ? <X size={26} /> : <Menu size={26} />}
+        </button>
       </nav>
+
+      <div className={`fixed inset-0 z-40 flex flex-col justify-center bg-ink px-8 transition-all duration-500 md:hidden ${open ? 'visible opacity-100' : 'invisible opacity-0'}`}>
+        {navItems.map((item, i) => (
+          <a
+            key={item.href}
+            href={item.href}
+            onClick={() => setOpen(false)}
+            className="heading border-b border-line py-4 text-5xl transition-all duration-500"
+            style={{ transitionDelay: open ? `${i * 60}ms` : '0ms', transform: open ? 'none' : 'translateY(20px)' }}
+          >
+            {item.label}
+          </a>
+        ))}
+      </div>
     </header>
   );
 };
