@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { CSSProperties, useRef } from 'react';
 import { Code, Palette, Zap } from 'lucide-react';
 import { gsap, SplitText, useGSAP, prefersReducedMotion } from '../lib/gsap';
 import { features, stats } from '../data';
@@ -52,7 +52,7 @@ const About = () => {
   );
 
   return (
-    <section ref={root} id="about" className="py-28 md:py-40">
+    <section ref={root} id="about" className="overflow-x-clip py-28 md:py-40">
       <div className="container-x">
         <p className="eyebrow mb-10">About me</p>
 
@@ -77,11 +77,11 @@ const About = () => {
           </div>
 
           <div className="mt-12 space-y-6 text-lg leading-relaxed text-haze">
-            <p>
+            <p className="rise">
               I started my journey in web development during college, where I discovered my passion for creating beautiful and functional user interfaces.
               Since then, I've worked with startups and established companies, helping them bring their digital visions to life.
             </p>
-            <p>
+            <p className="rise">
               I build web apps with React, mobile apps with React Native and Expo, and desktop apps with Electron, always staying up to date with the latest
               trends and best practices. When I'm not coding, you'll find me exploring new design trends, contributing to open-source projects, or mentoring aspiring developers.
             </p>
@@ -95,7 +95,9 @@ const About = () => {
             return (
               <div key={f.title} className="feature-card group bg-ink p-8 transition-colors duration-500 hover:bg-panel md:p-10">
                 <div className="mb-10 flex items-center justify-between">
-                  <Icon className="h-7 w-7 text-violet transition-transform duration-500 group-hover:rotate-12" />
+                  <span className="float" style={{ '--i': i * 2 } as CSSProperties}>
+                    <Icon className="h-9 w-9 text-violet transition-transform duration-500 group-hover:rotate-[360deg] group-hover:scale-125" />
+                  </span>
                   <span className="font-display text-sm text-haze">0{i + 1}</span>
                 </div>
                 <h3 className="heading mb-3 text-2xl">{f.title}</h3>

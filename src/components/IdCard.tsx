@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Globe, MapPin, Monitor, Smartphone } from 'lucide-react';
 import { gsap, Draggable, useGSAP, prefersReducedMotion } from '../lib/gsap';
 import { profile, stats } from '../data';
+import Logo from './Logo';
 
 const platforms = [
   { name: 'Web', Icon: Globe },
@@ -40,12 +41,9 @@ const IdCard = () => {
       <div className="badge">
         <div aria-hidden="true" className="mx-auto h-28 w-7 bg-gradient-to-b from-violet-deep to-violet" />
         <div aria-hidden="true" className="mx-auto -mt-1 h-6 w-10 rounded-md border-2 border-haze bg-panel" />
-        <div className="-mt-2 overflow-hidden rounded-3xl border border-line bg-panel shadow-2xl shadow-black/60">
-          <div className="flex items-center justify-between bg-gradient-to-r from-violet-deep to-violet px-5 pb-4 pt-5">
-            <span className="font-display text-xl font-black">
-              {profile.short}
-              <span className="text-aqua">.</span>
-            </span>
+        <div className="-mt-2 overflow-hidden rounded-3xl border border-line bg-panel shadow-2xl shadow-black/20 dark:shadow-black/60">
+          <div className="flex items-center justify-between text-white bg-gradient-to-r from-violet-deep to-violet px-5 pb-4 pt-5">
+            <Logo plainDot className="text-xl" />
             <span aria-hidden="true" className="h-2.5 w-14 rounded-full bg-ink" />
             <span className="text-sm font-medium">Cross-platform</span>
           </div>
@@ -55,7 +53,7 @@ const IdCard = () => {
             <p className="gradient-text mt-1.5 font-bold">{profile.roles[0]}</p>
             <ul className="mt-5 grid grid-cols-3 gap-2" aria-label="Platforms">
               {platforms.map(({ name, Icon }) => (
-                <li key={name} className="flex flex-col items-center gap-1.5 rounded-xl bg-white/5 py-3 text-sm">
+                <li key={name} className="flex flex-col items-center gap-1.5 rounded-xl bg-fg/5 py-3 text-sm">
                   <Icon size={18} className="text-aqua" aria-hidden="true" />
                   {name}
                 </li>
@@ -65,7 +63,7 @@ const IdCard = () => {
               <span className="inline-flex items-center gap-1.5">
                 <MapPin size={15} aria-hidden="true" /> {profile.location}
               </span>
-              <span className="whitespace-nowrap text-white">
+              <span className="whitespace-nowrap text-fg">
                 {stats[1].value}
                 {stats[1].suffix} projects
               </span>

@@ -1,4 +1,5 @@
-export type Project = { title: string; description: string; image: string; tech: string[]; liveUrl?: string; githubUrl?: string; appStoreUrl?: string; playStoreUrl?: string; featured: boolean };
+export type Project = { title: string; description: string; image: string; tech: string[]; liveUrl?: string; githubUrl?: string; appStoreUrl?: string; playStoreUrl?: string; platforms?: Platform[]; featured: boolean };
+export type Platform = 'Web' | 'Mobile' | 'Desktop';
 
 export const projects: Project[] = [
   {
@@ -22,6 +23,25 @@ export const projects: Project[] = [
     featured: true
   },
   {
+    title: 'MIGO Website',
+    description: 'The website for MIGO, a ride-hailing service in Calabar. It presents the rider and driver apps, explains safety and pricing, and collects launch sign-ups.',
+    image: '/migo-rides.jpg',
+    tech: ['Vue', 'Vite', 'GSAP', 'Convex'],
+    liveUrl: 'https://www.migotech.org/',
+    githubUrl: 'https://github.com/DavidManiIbrahim/MigoWebsite',
+    featured: true
+  },
+  {
+    title: 'Uteelpay',
+    description: 'A mobile app for paying everyday bills in Nigeria: airtime, data, electricity, cable TV and exam pins, all from one wallet.',
+    image: '/uteelpay.jpg',
+    tech: ['React Native', 'Expo', 'TypeScript', 'OneSignal'],
+    platforms: ['Mobile'],
+    playStoreUrl: 'https://play.google.com/store/apps/details?id=co.median.android.yezaooa',
+    githubUrl: '', // repo not public
+    featured: true
+  },
+  {
     title: 'Audiophile E-Commerce Platform',
     description: 'A full-stack e-commerce solution built with React, Convex, and Paystack. Features include user authentication, payment processing etc.',
     image: '/image.png',
@@ -38,6 +58,84 @@ export const projects: Project[] = [
     liveUrl: 'https://rural-grow-connect.vercel.app/',
     githubUrl: '', // repo not public,
     featured: true
+  },
+  {
+    title: "Winny's Criterion",
+    description: 'An online shop for hand-painted streetwear from Lagos, with ready-to-wear drops, bespoke orders, bookings and a cart.',
+    image: '/winnys-criterion.jpg',
+    tech: ['React', 'TypeScript', 'TanStack Start', 'TailwindCSS', 'Supabase'],
+    liveUrl: 'https://winnys-criterion.vercel.app',
+    githubUrl: '', // repo not public
+    featured: false
+  },
+  {
+    title: "Veezuals",
+    description: 'A portfolio and booking site for a brand designer, with a project gallery, service details and booking through WhatsApp.',
+    image: '/veezuals.jpg',
+    tech: ['React', 'TypeScript', 'TanStack Start', 'TailwindCSS'],
+    liveUrl: 'https://veezuals.onrender.com',
+    githubUrl: 'https://github.com/DavidManiIbrahim/veezuals',
+    featured: false
+  },
+  {
+    title: "ColAI V1",
+    description: 'The first website for ColAI, which helps people learn and work with AI through training, workshops, bootcamps and consultancy.',
+    image: '/colai.jpg',
+    tech: ['React', 'TypeScript', 'Vite', 'TailwindCSS'],
+    liveUrl: 'https://thecolaiv1-1.onrender.com/',
+    githubUrl: '', // repo not public
+    featured: false
+  },
+  {
+    title: 'Dera Bible',
+    description: 'A Bible reader for the Dera language, on the web and as a mobile app. All 66 books in English, with Matthew in Dera as a first draft.',
+    image: '/dera-bible.jpg',
+    tech: ['React Native', 'Expo', 'TypeScript', 'JavaScript'],
+    platforms: ['Web', 'Mobile'],
+    githubUrl: '', // repo not public
+    featured: false
+  },
+  {
+    title: 'NextTsaraba Sheet',
+    description: 'A spreadsheet for teams with many sheets, formulas that work across them, role-based access and a history of changes. Runs in the browser and on desktop.',
+    image: '/nexttsaraba-sheet.jpg',
+    tech: ['React', 'TypeScript', 'TailwindCSS', 'Electron', 'PHP'],
+    platforms: ['Web', 'Desktop'],
+    githubUrl: 'https://github.com/DavidManiIbrahim/nexttsarabasheet',
+    featured: false
+  },
+  {
+    title: 'Goodword',
+    description: 'A review collector. Clients review their app through a private link, users through a public one, and the owner picks what to publish.',
+    image: '/goodword.jpg',
+    tech: ['React', 'TypeScript', 'Convex', 'Vite'],
+    liveUrl: 'https://goodword-six.vercel.app',
+    githubUrl: '', // repo not public
+    featured: false
+  },
+  {
+    title: 'Dera Dictionary',
+    description: 'A Dera and English dictionary with 445 words, topics, a quiz, and a way for speakers to add missing words.',
+    image: '/dera-dictionary.jpg',
+    tech: ['HTML', 'CSS', 'JavaScript'],
+    githubUrl: '', // repo not public
+    featured: false
+  },
+  {
+    title: 'Dera Quran',
+    description: 'A Quran reader with the Arabic text and its meaning in English, with space under each ayah for Dera.',
+    image: '/dera-quran.jpg',
+    tech: ['HTML', 'CSS', 'JavaScript'],
+    githubUrl: '', // repo not public
+    featured: false
+  },
+  {
+    title: 'Dera Song of Songs',
+    description: 'The Song of Solomon set out as eight poems to read in English, with room for Dera on every line.',
+    image: '/dera-song-of-songs.jpg',
+    tech: ['HTML', 'CSS', 'JavaScript'],
+    githubUrl: '', // repo not public
+    featured: false
   },
   {
     title: 'Abelov Customer Relationship Management System',
@@ -148,15 +246,6 @@ export const projects: Project[] = [
     featured: false
   },
   {
-    title: 'MIGO Rides Website',
-    description: 'The website for MIGO, a ride-hailing service in Calabar. It presents the rider and driver apps, explains safety and pricing, and collects launch sign-ups.',
-    image: '/migo-rides.jpg',
-    tech: ['Vue', 'Vite', 'GSAP', 'Convex'],
-    liveUrl: 'https://www.migotech.org/',
-    githubUrl: 'https://github.com/DavidManiIbrahim/MigoWebsite',
-    featured: false
-  },
-  {
     title: 'Noble Path Academy',
     description: 'A school website and management portal covering admissions, academics, attendance, fees and results, with separate access for students, parents, teachers and administrators.',
     image: '/noble-path.jpg',
@@ -248,10 +337,21 @@ export const projects: Project[] = [
   }
 ];
 
+/** Projects are web apps unless they say otherwise, or are only in the app stores. */
+export const platformsOf = (p: Project): Platform[] => p.platforms ?? (p.appStoreUrl || p.playStoreUrl ? ['Mobile'] : ['Web']);
+
+/** A small copy of the screenshot, for decoration. Lives in public/thumbs. */
+export const thumb = (p: Project) => `/thumbs${p.image.replace(/\.\w+$/, '.jpg')}`;
+
+export const storeLinks = (p: Project) =>
+  [
+    { name: 'App Store', url: p.appStoreUrl },
+    { name: 'Google Play', url: p.playStoreUrl },
+  ].filter((s) => s.url);
+
 export const profile = {
   name: 'David Mani Ibrahim',
-  short: 'Mani',
-  roles: ['Software Engineer', 'Cross-Platform Developer'],
+  roles: ['Software Engineer'],
   intro:
     'I build cross-platform apps for web, mobile and desktop that look good, feel fast and are easy to use.',
   email: 'ibrahimmanidavid@gmail.com',
@@ -271,13 +371,14 @@ export const socials = [
 
 export const skills = [
   { name: 'React / Next.js', level: 75 },
-  { name: 'JavaScript / TypeScript', level: 50 },
   { name: 'Vue', level: 45 },
+  { name: 'Electron', level: 50 },
+  { name: 'JavaScript / TypeScript', level: 50 },
   { name: 'React Native', level: 55 },
   { name: 'Bootstrap / Tailwind CSS', level: 72 },
   { name: 'HTML5 / CSS3', level: 100 },
   { name: 'Node.js / Express', level: 50 },
-  { name: 'Vibe Coding', level: 82 },
+  { name: 'Agentic Engineering', level: 82 },
   { name: 'Git / GitHub', level: 88 },
   { name: 'MongoDB', level: 60 },
 ];
@@ -306,3 +407,6 @@ export const stats = [
   { value: 700, suffix: '+', label: 'MIGO users' },
   { value: projects.length, suffix: '', label: 'Shown on this site' },
 ];
+
+export const callLink = `tel:${profile.phone.replace(/\s/g, '')}`;
+export const whatsappLink = `https://wa.me/${profile.phone.replace(/\D/g, '')}?text=${encodeURIComponent("Hi Mani, I have an idea I'd like to talk about.")}`;

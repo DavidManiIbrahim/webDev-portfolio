@@ -1,15 +1,17 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
       colors: {
-        ink: '#0b090d',
-        panel: '#141118',
-        line: '#2a2530',
-        haze: '#a7a1ad',
-        violet: { DEFAULT: '#a855f7', deep: '#6b21a8' },
-        aqua: '#22d3ee',
+        ink: 'rgb(var(--ink) / <alpha-value>)',
+        panel: 'rgb(var(--panel) / <alpha-value>)',
+        line: 'rgb(var(--line) / <alpha-value>)',
+        haze: 'rgb(var(--haze) / <alpha-value>)',
+        fg: 'rgb(var(--fg) / <alpha-value>)',
+        violet: { DEFAULT: 'rgb(var(--violet) / <alpha-value>)', deep: '#6b21a8' },
+        aqua: 'rgb(var(--aqua) / <alpha-value>)',
       },
       fontFamily: {
         display: ['Archivo', 'system-ui', 'sans-serif'],

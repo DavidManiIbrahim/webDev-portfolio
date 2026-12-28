@@ -3,10 +3,20 @@
 @tailwind utilities;
 
 @layer base {
-  html { scroll-behavior: smooth; background: #0b090d; }
-  body { @apply bg-ink text-white font-sans antialiased; }
-  ::selection { background: #a855f7; color: #0b090d; }
-  :focus-visible { outline: 2px solid #22d3ee; outline-offset: 3px; }
+  :root {
+    --ink: 11 9 13; --panel: 20 17 24; --line: 42 37 48; --haze: 167 161 173; --fg: 255 255 255;
+    --violet: 168 85 247; --mid: 232 121 249; --aqua: 34 211 238;
+    color-scheme: dark;
+  }
+  [data-theme='light'] {
+    --ink: 250 248 252; --panel: 255 255 255; --line: 224 217 232; --haze: 92 84 102; --fg: 20 16 26;
+    --violet: 147 51 234; --mid: 192 38 211; --aqua: 8 120 150;
+    color-scheme: light;
+  }
+  html { scroll-behavior: smooth; background: rgb(var(--ink)); }
+  body { @apply text-fg font-sans antialiased; }
+  ::selection { background: rgb(var(--violet)); color: rgb(var(--ink)); }
+  :focus-visible { outline: 2px solid rgb(var(--aqua)); outline-offset: 3px; }
 }
 
 @layer components {
@@ -14,12 +24,42 @@
   .eyebrow { @apply inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.25em] text-haze; }
   .eyebrow::before { content: ''; @apply h-px w-8 bg-gradient-to-r from-violet to-aqua; }
   .heading { @apply font-display font-extrabold leading-[0.95] tracking-tight; }
-  .gradient-text { @apply bg-gradient-to-r from-violet via-fuchsia-400 to-aqua bg-clip-text text-transparent; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-medium transition-all duration-300; }
-  .btn-primary { @apply btn bg-white text-ink hover:bg-violet hover:text-white; }
-  .btn-ghost { @apply btn border border-line text-white hover:border-white; }
-  .field { @apply w-full rounded-xl border border-line bg-panel px-4 py-3 text-white placeholder:text-haze/60 outline-none transition focus:border-violet focus:ring-2 focus:ring-violet/20; }
+  .gradient-text { background-size: 200% 100%; animation: flow 6s linear infinite alternate; @apply bg-gradient-to-r from-violet via-[rgb(var(--mid))] to-aqua bg-clip-text text-transparent; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-medium transition-colors duration-300; }
+  .btn-primary { @apply btn bg-fg text-ink hover:bg-violet hover:text-white; }
+  .btn-ghost { @apply btn border border-line text-fg hover:border-fg; }
+  .field { @apply w-full rounded-xl border border-line bg-panel px-4 py-3 text-fg placeholder:text-haze/60 outline-none transition focus:border-violet focus:ring-2 focus:ring-violet/20; }
 }
+
+@layer components {
+  /* --rx, --ry, --mx and --my follow the mouse; see Effects.tsx */
+  .tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .35s ease-out, border-color .35s; }
+  .tilt::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity .4s;
+    background: radial-gradient(24rem circle at var(--mx, 50%) var(--my, 50%), rgb(var(--violet) / .16), transparent 70%);
+  }
+  .tilt:hover::after { opacity: 1; }
+}
+
+/* things that never sit still */
+@layer utilities {
+  .float { animation: float 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -.9s); }
+  .drift { animation: drift 16s ease-in-out infinite alternate; }
+  .drift-back { animation: drift 20s ease-in-out infinite alternate-reverse; }
+  .shine { position: relative; overflow: hidden; }
+  .shine::after {
+    content: ''; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%) skewX(-20deg);
+    background: linear-gradient(90deg, transparent, rgb(var(--violet) / .35), transparent); animation: shine 4.5s ease-in-out infinite;
+  }
+  .flow { background-size: 200% 100%; animation: flow 6s linear infinite alternate; }
+}
+@keyframes float { 0%, 100% { transform: translateY(0) rotate(-3deg); } 50% { transform: translateY(-9px) rotate(4deg); } }
+@keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(-14vw, 9vh) scale(1.3); } }
+@keyframes shine { 0%, 55% { transform: translateX(-120%) skewX(-20deg); } 85%, 100% { transform: translateX(120%) skewX(-20deg); } }
+@keyframes flow { from { background-position: 0 0; } to { background-position: 100% 0; } }
+
+/* the light/dark switch draws its own circle, so turn off the default cross-fade */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* grain overlay */
 .grain::after {
@@ -29,7 +69,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .animate-marquee { animation: none; }
+  .gradient-text, .animate-marquee, .float, .drift, .drift-back, .flow, .shine::after { animation: none; }
 }
 
 @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
